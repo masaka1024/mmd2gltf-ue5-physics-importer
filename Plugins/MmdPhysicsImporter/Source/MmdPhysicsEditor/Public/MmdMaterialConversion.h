@@ -221,6 +221,12 @@ public:
 		const FString& GlbPath = FString());
 
 	/**
+	 * glTF の画像名から、抽出テクスチャのアセット名を作る ("spa\spa-1.bmp" → "spa_spa-1_bmp")。
+	 * 変換が使うのと同じ規則。名前に '\' や '/' が残らないことをテストで見るために公開している。
+	 */
+	static FString TextureAssetNameForImage(const FString& ImageName);
+
+	/**
 	 * そのテクスチャを「色」として読めるか (sRGB が入っていて、RGB が圧縮で落ちていないか)。
 	 *
 	 * ★判定は **TC_Default かどうかではない**。要るのは次の 2 つだけ:

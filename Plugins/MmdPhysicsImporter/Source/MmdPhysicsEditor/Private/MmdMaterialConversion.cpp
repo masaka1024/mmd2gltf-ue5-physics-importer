@@ -176,7 +176,14 @@ namespace
 	FString TextureAssetNameFor(const FString& ImageName)
 	{
 		// アセット名にドットは使えない (Interchange も同じ置き換えをする)。
-		return ObjectTools::SanitizeObjectName(ImageName.Replace(TEXT("."), TEXT("_")));
+		// ★MMD の画像名はサブフォルダ付き ("spa\spa-1.bmp") のことが多い。'\' は
+		//   SanitizeObjectName の対象外なので、そのままだとパッケージ名に '\' が残る。
+		//   保存時はファイルパスとして '/' 扱いされ spa/spa-1_bmp.uasset になる一方、
+		//   参照側は "…/spa\spa-1_bmp" を指したままなので、次に開くと読めない。
+		//   '/' に寄せて '_' へ落とす (Interchange も "orig_tex\body.png" を orig_tex_body_png にする)。
+		//   フォルダ名を捨てないのは、"tex\body.png" と "orig_tex\body.png" が同じモデルに並ぶため。
+		return ObjectTools::SanitizeObjectName(
+			ImageName.Replace(TEXT("\\"), TEXT("/")).Replace(TEXT("."), TEXT("_")));
 	}
 
 	/**
@@ -451,6 +458,11 @@ UTexture2D* FMmdMaterialConversion::FindImportedTextureByImageName(const FString
 	const FString& GlbPath)
 {
 	return FindImportedTexture(ImageName, PackagePath, ExtractedSubFolderFor(GlbPath));
+}
+
+FString FMmdMaterialConversion::TextureAssetNameForImage(const FString& ImageName)
+{
+	return TextureAssetNameFor(ImageName);
 }
 
 bool FMmdMaterialConversion::HasSoftAlpha(UTexture2D* Tex)

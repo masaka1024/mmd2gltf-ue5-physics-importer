@@ -7,6 +7,7 @@
 
 #include "Misc/AutomationTest.h"
 #include "HAL/PlatformMisc.h"
+#include "Misc/PackageName.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/Texture2D.h"
 #include "Materials/Material.h"
@@ -193,6 +194,44 @@ bool FMmdMaterialPlanTest::RunTest(const FString& Parameters)
 		TestFalse(TEXT("2 パス目も要らない"), Skin.bSoftPass);
 	}
 
+	return true;
+}
+
+// ===========================================================================
+// 抽出テクスチャのアセット名。
+//
+// MMD の画像名はサブフォルダ付き ("spa\spa-1.bmp") が普通。'\' がアセット名に残ると、
+// 保存先は spa/spa-1_bmp.uasset になるのに参照は "…/spa\spa-1_bmp" を指し、
+// 次にエディタを開いたとき「依存パッケージを利用できません」になる
+// (YYB式初音ミク 10th で実測。ensure ConvertedToPath も出る)。
+// ===========================================================================
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMmdTextureAssetNameTest, "MmdPhysics.Editor.TextureAssetName",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMmdTextureAssetNameTest::RunTest(const FString& Parameters)
+{
+	TestEqual(TEXT("フォルダ無しはドットだけ置き換える"),
+		FMmdMaterialConversion::TextureAssetNameForImage(TEXT("眼球４.bmp")), FString(TEXT("眼球４_bmp")));
+	TestEqual(TEXT("'\\' 区切りのサブフォルダは '_' にする"),
+		FMmdMaterialConversion::TextureAssetNameForImage(TEXT("spa\\spa-1.bmp")), FString(TEXT("spa_spa-1_bmp")));
+	TestEqual(TEXT("'/' 区切りも同じ名前になる"),
+		FMmdMaterialConversion::TextureAssetNameForImage(TEXT("spa/spa-1.bmp")), FString(TEXT("spa_spa-1_bmp")));
+	// Interchange が同じ画像に付ける名前と揃っていること (Textures/orig_tex_body_png を実測)。
+	TestEqual(TEXT("Interchange の命名と一致する"),
+		FMmdMaterialConversion::TextureAssetNameForImage(TEXT("orig_tex\\body.png")), FString(TEXT("orig_tex_body_png")));
+	TestNotEqual(TEXT("フォルダ違いの同名画像は衝突しない"),
+		FMmdMaterialConversion::TextureAssetNameForImage(TEXT("tex\\body.png")),
+		FMmdMaterialConversion::TextureAssetNameForImage(TEXT("orig_tex\\body.png")));
+
+	for (const TCHAR* Name : { TEXT("spa\\spa-1.bmp"), TEXT("a\\b\\c.png"), TEXT("toon/toon-2.bmp") })
+	{
+		const FString Asset = FMmdMaterialConversion::TextureAssetNameForImage(Name);
+		TestFalse(FString::Printf(TEXT("'%s' → '%s' に区切り文字が残らない"), Name, *Asset),
+			Asset.Contains(TEXT("\\")) || Asset.Contains(TEXT("/")));
+		FText Reason;
+		TestTrue(FString::Printf(TEXT("'%s' はパッケージ名として有効"), *Asset),
+			FPackageName::IsValidLongPackageName(TEXT("/Game/T/") + Asset, false, &Reason));
+	}
 	return true;
 }
 
