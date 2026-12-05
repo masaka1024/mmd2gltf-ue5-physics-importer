@@ -1,0 +1,62 @@
+name: core
+
+# MmdPhysicsCore を UE なしでビルドして検査する。
+# ビルド環境は mmd2gltf-blender-physics-importer の native/ (UE 型の shim + CMake) を借り、
+# その vendor をこのコミットの MmdPhysicsCore で置き換えてから Windows / macOS でビルドする。
+#   - UE の自動テスト (Private/Tests) はここでは走らない (UE エディタが要るため)。
+#   - テスト GLB が要るビット一致テストも走らない (GLB はリポに置かない)。走るのは shim と FK のテストだけ。
+#   - Blender 側の vendor がこのコミットとずれていたら警告を出す (失敗にはしない。取り込みは Blender 側の作業)。
+on:
+  push:
+    branches: [main]
+    paths: ['Plugins/MmdPhysicsImporter/Source/MmdPhysicsCore/**', '.github/workflows/core.yml']
+  pull_request:
+    paths: ['Plugins/MmdPhysicsImporter/Source/MmdPhysicsCore/**', '.github/workflows/core.yml']
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15]
+    defaults:
+      run:
+        shell: bash
+    env:
+      CORE: ue5/Plugins/MmdPhysicsImporter/Source/MmdPhysicsCore
+      NATIVE: blender/native
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          path: ue5
+      - uses: actions/checkout@v4
+        with:
+          repository: masaka1024/mmd2gltf-blender-physics-importer
+          path: blender
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Blender 側の vendor との差 (警告のみ)
+        run: |
+          if ! python "$NATIVE/tools/sync_check.py" "$CORE" "$NATIVE/vendor/MmdPhysicsCore"; then
+            echo "::warning::mmd2gltf-blender-physics-importer の native/vendor がこのコミットの MmdPhysicsCore とずれています。Blender 側で native/tools/import_vendor.py を実行して取り込んでください。"
+          fi
+
+      - name: このコミットの MmdPhysicsCore を vendor に入れる
+        run: python "$NATIVE/tools/import_vendor.py" "$CORE" "$NATIVE/vendor/MmdPhysicsCore"
+
+      - name: Configure
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then GEN=(-A x64); else GEN=(); fi
+          cmake -S "$NATIVE" -B build "${GEN[@]}" -DCMAKE_BUILD_TYPE=Release -DMMD_UE5_CORE_DIR="$PWD/$CORE"
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Test (GLB 不要のもの)
+        run: ctest --test-dir build -C Release --output-on-failure -R '^(test_shim_math|test_fk_json)$'
