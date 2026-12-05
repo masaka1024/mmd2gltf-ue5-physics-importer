@@ -26,6 +26,8 @@
 >
 > 揺れ物の挙動は、Unity・UE5・Blender(既定の自作エンジン)が同じエンジンを使うため一致します。ただし Blender の自作エンジンは Windows x64 / macOS arm64 のみで、それ以外(Intel Mac・Linux など)では自動で Blender 内蔵の Bullet 方式になります。Bullet 方式では、動きは近いものの完全には一致しません。
 >
+> 全体図(データの流れ・物理エンジンの移植関係・各リポジトリが対応するスキーマの版): [ECOSYSTEM.md](https://github.com/masaka1024/mmd2gltf-gui/blob/main/ECOSYSTEM.md)
+>
 > **このリポジトリ**: `.glb` を **Unreal Engine 5** に持ち込む側です。
 <!-- mmd2gltf-ecosystem:end -->
 
