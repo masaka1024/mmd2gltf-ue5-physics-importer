@@ -298,6 +298,8 @@ Derivation and measured validation: [docs/coordinate_transform.md](docs/coordina
 | UE 5.5 | Former development target. 20 automated tests green at the time |
 | UE 5.6 / 5.7 | Source-level compatibility only. **Not verified on a real install** |
 
+`extras.mmd`: implements [schema V1.3.0](https://github.com/masaka1024/mmd2gltf-gui/blob/V1.3.0/mmd2gltf/extrasMmd_schema.md) (reads `extras.mmd.bones`; older `.glb` files without it are read from each bone node's `extras.mmd.flags`).
+
 Whether Japanese bone and morph names survive Control Rig's name check
 (`FChar::IsAlpha` = `iswalpha`) depends on the platform. **On Mac the editor raises
 `LC_CTYPE` to UTF-8 at startup**; on Windows they pass even under the C locale, so

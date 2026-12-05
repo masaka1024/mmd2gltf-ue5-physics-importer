@@ -305,6 +305,8 @@ UE へ出す境界でだけ変換します。変換は `FMmdUeSpace` の 1 箇�
 | UE 5.5 | 旧・開発環境。当時の自動テスト 20 件が green |
 | UE 5.6 / 5.7 | ソース上の互換分岐のみ。**実機検証していません** |
 
+`extras.mmd` は [スキーマ V1.3.0](https://github.com/masaka1024/mmd2gltf-gui/blob/V1.3.0/mmd2gltf/extrasMmd_schema.md) を実装しています（`extras.mmd.bones` を読みます。これが無い古い `.glb` は各ボーンノードの `extras.mmd.flags` から読みます）。
+
 日本語のボーン名・モーフ名は、Control Rig の名前検査（`FChar::IsAlpha` = `iswalpha`）を
 通るかどうかがプラットフォームで変わります。**Mac では起動時に `LC_CTYPE` を UTF-8 へ
 上げます**が、Windows は C ロケールのままでも通るため何もしません（実測）。
