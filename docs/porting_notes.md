@@ -93,8 +93,11 @@ git clone --depth 1 https://github.com/masaka1024/mmd2gltf-unity-physics-importe
   1/60 秒×2 分割は 0.300）。残すかどうかは移植元で未決定です。
 
 この間の移植元のほかの変更（ブロードフェーズの早期棄却、ジョイント行の配列化など）は、
-移植元が「結果ビット不変」とした高速化で、こちらへは移していません。`6898b5c` とのビット一致は
-mmd2gltf-blender-physics-importer の CI（`parity_engine`）で確かめます。
+移植元が「結果ビット不変」とした高速化で、こちらへは移していません。
+
+**`6898b5c` とのビット一致は、まだ確かめていません。** mmd2gltf-blender-physics-importer の
+`parity_engine`（層 2）で確かめられますが、テスト用の GLB が要るため CI では走りません。
+手元で `ctest --test-dir native/build -R parity_engine` を実行してください。
 
 ### 2026-09-05 のパリティ更新（`0fcbd57` → `74fcc16`）
 
