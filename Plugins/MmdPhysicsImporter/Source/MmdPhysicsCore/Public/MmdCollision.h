@@ -20,8 +20,8 @@ namespace MmdPhysics
 		Vec3 PositionWorldB;   // B 上の接触点
 		Vec3 LocalPointA;      // A ローカルの接触点 (Refresh 再投影用)
 		Vec3 LocalPointB;      // B ローカルの接触点 (Refresh 再投影用)
-		Vec3 Normal;           // B から A へ向かう単位法線
-		float Distance = 0.0f; // 負値 = 貫入量
+		Vec3 Normal;           // A から B へ向かう単位法線 (Bullet の m_normalWorldOnB とは逆向き)
+		float Distance = 0.0f; // (worldB - worldA)·Normal。正 = すき間、負 = 貫入量
 
 		/**
 		 * このフレームのナローフェーズが「この点はまだ在る」と確認したか。
@@ -78,6 +78,9 @@ namespace MmdPhysics
 		 *   「接触なし」のペアが d = -0.66 まで育った。片側判定は正の側しか見ず、横ずれ判定は
 		 *   法線方向のドリフトを捕まえないので、この点は誰にも殺されない。
 		 *   幻の d はそのまま接触 rhs に載る (定常窓の接触行の 14% がこの幻だった)。
+		 *   ★この実測は Refresh の符号が逆だった頃のもの (mmd2gltf-cs-physics Issue #4 で修正)。
+		 *     逆なら 0.66 のすき間が d = -0.66 に見えるので、この症状は符号の誤りで説明できる
+		 *     可能性がある。修正後にこの番人がまだ要るかは未検証。
 		 *
 		 * ★**鮮度条件つき**。破棄の対象は「そのフレームのナローフェーズに確認されなかった点」
 		 *   だけ (ContactPoint::ConfirmedThisStep)。無条件版は正当に深い接触まで毎フレーム捨てて
