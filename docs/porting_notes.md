@@ -77,7 +77,24 @@ UE ではその前提が成り立ちません）。
 git clone --depth 1 https://github.com/masaka1024/mmd2gltf-unity-physics-importer.git .upstream/unity
 ```
 
-現在の対応コミット: `74fcc16`（2026-09-04）。`.upstream/` は `.gitignore` 済みです。
+現在の対応コミット: `6898b5c`（2026-12-26）。`.upstream/` は `.gitignore` 済みです。
+
+### 2026-12-27 のパリティ更新（`74fcc16` → `6898b5c`）
+
+接触点の距離の符号を直しました（[mmd2gltf-cs-physics Issue #4](https://github.com/masaka1024/mmd2gltf-cs-physics/issues/4)）。
+
+- エンジンの法線は A→B です。前のステップから残した接触点を測り直す式だけ、法線 B→A を前提にした
+  `btPersistentManifold` の `(A - B)·n` のままで、すき間と重なりが入れ替わっていました。
+- `PersistentManifold::RefreshBullet` と、`BulletManifoldPoints = false` のときだけ使う旧 `Refresh` の
+  両方を `(B - A)·n` に直しました（移植元と同じ 3 か所）。既定値は変えていません。
+- **揺れ方が変わります。** 髪やスカートが体に当たるときの接触の扱いが変わるためです。
+- `SymmetricBreakingDistance` を既定の ON のままにすると、刻みが粗いとき床の箱が沈みます
+  （1/30 秒×2 分割と 1/60 秒×1 分割で中心 0.015、正しくは 0.300。既定の 1/30 秒×4 分割と
+  1/60 秒×2 分割は 0.300）。残すかどうかは移植元で未決定です。
+
+この間の移植元のほかの変更（ブロードフェーズの早期棄却、ジョイント行の配列化など）は、
+移植元が「結果ビット不変」とした高速化で、こちらへは移していません。`6898b5c` とのビット一致は
+mmd2gltf-blender-physics-importer の CI（`parity_engine`）で確かめます。
 
 ### 2026-09-05 のパリティ更新（`0fcbd57` → `74fcc16`）
 

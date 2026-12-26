@@ -25,6 +25,8 @@ namespace MmdPhysics
 	}
 
 	// btPersistentManifold::refreshContactPoints の移植。
+	// ★Bullet の式は (A - B)·n だが、あちらの法線は B→A。当エンジンは A→B なので
+	//   (B - A)·n になる。以前は式だけ写していて符号が逆だった (mmd2gltf-cs-physics Issue #4)。
 	void PersistentManifold::RefreshBullet()
 	{
 		const float thr = BreakingThreshold();
@@ -34,14 +36,14 @@ namespace MmdPhysics
 			ContactPoint& cp = Points[i];
 			const Vec3 worldA = BodyA->WorldTransform.TransformPoint(cp.LocalPointA);
 			const Vec3 worldB = BodyB->WorldTransform.TransformPoint(cp.LocalPointB);
-			const float d = (worldA - worldB).Dot(cp.Normal);
+			const float d = (worldB - worldA).Dot(cp.Normal);
 			cp.PositionWorldA = worldA;
 			cp.PositionWorldB = worldB;
 			cp.Distance = d;
 			// validContactDistance: 法線方向に閾値を超えて離れたら破棄。
 			if (d > thr) { Points.RemoveAt(i); continue; }
 			// 法線成分を除いた残差 (Bullet と同じ射影の取り方) が閾値の2乗を超えたら破棄。
-			const Vec3 projected = worldA - cp.Normal * d;
+			const Vec3 projected = worldA + cp.Normal * d;
 			const Vec3 diff2 = worldB - projected;
 			if (diff2.LengthSquared() > thr2) { Points.RemoveAt(i); continue; }
 			cp.ConfirmedThisStep = false;   // 今フレームの確認はまだ無い
@@ -128,7 +130,7 @@ namespace MmdPhysics
 			ContactPoint& cp = Points[i];
 			const Vec3 worldA = BodyA->WorldTransform.TransformPoint(cp.LocalPointA);
 			const Vec3 worldB = BodyB->WorldTransform.TransformPoint(cp.LocalPointB);
-			const Vec3 diff = worldA - worldB;
+			const Vec3 diff = worldB - worldA;   // 法線は A→B (mmd2gltf-cs-physics Issue #4)
 			const float d = diff.Dot(cp.Normal);
 			const Vec3 lateral = diff - cp.Normal * d;
 			if (d > 0.04f || lateral.LengthSquared() > 0.04f * 0.04f)
