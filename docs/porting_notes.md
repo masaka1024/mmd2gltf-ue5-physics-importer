@@ -95,9 +95,10 @@ git clone --depth 1 https://github.com/masaka1024/mmd2gltf-unity-physics-importe
 この間の移植元のほかの変更（ブロードフェーズの早期棄却、ジョイント行の配列化など）は、
 移植元が「結果ビット不変」とした高速化で、こちらへは移していません。
 
-**`6898b5c` とのビット一致は、まだ確かめていません。** mmd2gltf-blender-physics-importer の
-`parity_engine`（層 2）で確かめられますが、テスト用の GLB が要るため CI では走りません。
-手元で `ctest --test-dir native/build -R parity_engine` を実行してください。
+`6898b5c` とのビット一致は、人工の検証用 GLB 3 種（剛体 54 / 138 / 242、箱・球・カプセル、
+スカートと髪を模した鎖、駆動あり・再生時の設定、300 フレーム）で確かめました（Linux、.NET 10、
+全 911,400 値が一致）。**実在モデルの GLB では、まだ確かめていません。** GLB が要るため CI でも走りません。
+手元では、mmd2gltf-blender-physics-importer で `ctest --test-dir native/build -R parity_engine` を実行します。
 
 ### 2026-09-05 のパリティ更新（`0fcbd57` → `74fcc16`）
 
