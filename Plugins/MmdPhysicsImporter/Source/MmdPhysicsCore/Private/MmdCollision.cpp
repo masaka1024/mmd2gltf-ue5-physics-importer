@@ -12,7 +12,7 @@ namespace MmdPhysics
 	float GjkEpa::PairThreshold = GjkEpa::SpeculativeMarginDefault;
 
 	bool PersistentManifold::BulletManifoldPoints = true;        // ★完全セット v1 で既定 ON
-	bool PersistentManifold::SymmetricBreakingDistance = true;   // ★完全セット v1 で既定 ON
+	bool PersistentManifold::SymmetricBreakingDistance = false;  // ★2026-12-27 に既定 OFF (mmd2gltf-cs-physics Issue #4)
 
 	// =====================================================================
 	// PersistentManifold
