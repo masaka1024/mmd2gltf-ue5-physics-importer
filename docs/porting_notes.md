@@ -77,7 +77,19 @@ UE ではその前提が成り立ちません）。
 git clone --depth 1 https://github.com/masaka1024/mmd2gltf-unity-physics-importer.git .upstream/unity
 ```
 
-現在の対応コミット: `6898b5c`（2026-12-26）。`.upstream/` は `.gitignore` 済みです。
+現在の対応コミット: `fc24a81`（2026-12-27）。`.upstream/` は `.gitignore` 済みです。
+
+### 2026-12-27 のパリティ更新（`6898b5c` → `fc24a81`）
+
+`PersistentManifold::SymmetricBreakingDistance` の既定を **OFF** にしました
+（[mmd2gltf-cs-physics Issue #4](https://github.com/masaka1024/mmd2gltf-cs-physics/issues/4)）。
+移植元のエンジンの変更はこの 1 か所だけです。
+
+- ON だと、箱×箱は 1 ステップに 1 点しか見つからないため、箱を支える残りの角の点まで捨ててしまい、
+  床の箱が沈みます。
+- 接触点の距離の符号を直したあとは、OFF でも「幻の接触点」はほとんど出ません。
+- 仕組みは残しました。`true` にすれば元の動きに戻ります。
+- **揺れ方が変わることがあります。**
 
 ### 2026-12-27 のパリティ更新（`74fcc16` → `6898b5c`）
 
@@ -90,7 +102,7 @@ git clone --depth 1 https://github.com/masaka1024/mmd2gltf-unity-physics-importe
 - **揺れ方が変わります。** 髪やスカートが体に当たるときの接触の扱いが変わるためです。
 - `SymmetricBreakingDistance` を既定の ON のままにすると、刻みが粗いとき床の箱が沈みます
   （1/30 秒×2 分割と 1/60 秒×1 分割で中心 0.015、正しくは 0.300。既定の 1/30 秒×4 分割と
-  1/60 秒×2 分割は 0.300）。残すかどうかは移植元で未決定です。
+  1/60 秒×2 分割は 0.300）。このあと `fc24a81` で既定を OFF にしました（上の節）。
 
 この間の移植元のほかの変更（ブロードフェーズの早期棄却、ジョイント行の配列化など）は、
 移植元が「結果ビット不変」とした高速化で、こちらへは移していません。
@@ -119,7 +131,7 @@ git clone --depth 1 https://github.com/masaka1024/mmd2gltf-unity-physics-importe
 | `PhysicsWorld::FrictionCombineMultiply` | **true**（新規） | 摩擦係数の合成を相乗平均から **積** へ（Bullet と同じ） |
 | `PhysicsWorld::BulletRotationIntegration` | **true**（新規） | 姿勢積分を Bullet の指数写像へ |
 | `PersistentManifold::BulletManifoldPoints` | **true**（新規） | 接触点の同一判定・4 点超過時の置換・破棄を `btPersistentManifold` の実ソースへ |
-| `PersistentManifold::SymmetricBreakingDistance` | **true**（新規） | 滑って取り残された「幻の接触点」を鮮度条件つきで破棄 |
+| `PersistentManifold::SymmetricBreakingDistance` | **true**（新規。2026-12-27 に **false** へ変更） | 滑って取り残された「幻の接触点」を鮮度条件つきで破棄 |
 | `GjkEpa::BulletContactThreshold` | **true**（新規） | 接触の受理閾値を固定 0.02 から **形状サイズ比例**へ。従来は約 2 倍広く拾っていた |
 | `Joint::LockedRowImpulseBound` | 1e18 → **FLT_MAX** | Bullet の `SIMD_INFINITY`。演算結果は不変（1e17〜3e38 でビット一致）だが、1e18 は余裕が 10〜100 倍しか無い |
 | `PmxPhysicsBuilder::MaxDynamicMass` | 0 = 無効（新規） | PMX の異常質量（実例 5.56e14）に上限を掛ける安全弁。1e12 から float32 で発散する |
