@@ -69,6 +69,12 @@ The engine is a 1:1 translation of the Unity version's C# into C++. An automated
 after **300 frames on a real model** (117 rigid bodies, 165 joints), every body's position and
 rotation matches the C# original **exactly**.
 
+On 2026-12-27, the same two contact fixes as in the source implementation were applied
+([mmd2gltf-cs-physics Issue #4](https://github.com/masaka1024/mmd2gltf-cs-physics/issues/4)). With the fixes in place,
+2 real models (117 / 333 rigid bodies) × 3 solver configurations still show zero difference from the C# version
+(checked on macOS). **Hair and skirts may move differently than before the fixes.**
+See [docs/porting_notes.md](docs/porting_notes.md) (Japanese) for details.
+
 ★**What matches is the engine core (`MmdPhysicsCore`). Playback behaviour deliberately differs from
 the C# version in three places.**
 
@@ -295,7 +301,7 @@ Derivation and measured validation: [docs/coordinate_transform.md](docs/coordina
 
 | | Status |
 |---|---|
-| UE 5.8 | **Current verification target.** Built and tested on both macOS (Apple Silicon) and Windows. On Windows all 28 automated tests are green, and bit-exact parity with the C# reference is confirmed across 2 models × 3 solver configurations (default / driven / playback) |
+| UE 5.8 | **Current verification target.** Built and tested on both macOS (Apple Silicon) and Windows. On Windows all 28 automated tests are green, and bit-exact parity with the C# reference is confirmed across 2 models × 3 solver configurations (default / driven / playback) (2026-09-20). After the contact fixes of 2026-12-27, all 29 automated tests succeeded on macOS (9 of them skipped their contents because they need imported assets and the like) and bit-exact parity was confirmed there. Not yet verified in UE on Windows |
 | UE 5.5 | Former development target. 20 automated tests green at the time |
 | UE 5.6 / 5.7 | Source-level compatibility only. **Not verified on a real install** |
 
