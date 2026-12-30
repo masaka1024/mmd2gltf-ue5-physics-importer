@@ -91,6 +91,10 @@ git clone --depth 1 https://github.com/masaka1024/mmd2gltf-unity-physics-importe
 - 仕組みは残しました。`true` にすれば元の動きに戻ります。
 - **揺れ方が変わることがあります。**
 
+`fc24a81` とのビット一致は、実在モデル 2 体（剛体 117 / 333、300 フレーム、毎フレーム比較）を
+既定・駆動あり・再生時ソルバの 3 構成で比べて確かめました（UE 5.8.2、macOS、すべて差 0）。
+モデルを取り込んで再生したときの UE での見た目と、Windows の UE での自動テストは未確認です。
+
 ### 2026-12-27 のパリティ更新（`74fcc16` → `6898b5c`）
 
 接触点の距離の符号を直しました（[mmd2gltf-cs-physics Issue #4](https://github.com/masaka1024/mmd2gltf-cs-physics/issues/4)）。
@@ -109,7 +113,7 @@ git clone --depth 1 https://github.com/masaka1024/mmd2gltf-unity-physics-importe
 
 `6898b5c` とのビット一致は、人工の検証用 GLB 3 種（剛体 54 / 138 / 242、箱・球・カプセル、
 スカートと髪を模した鎖、駆動あり・再生時の設定、300 フレーム）で確かめました（Linux、.NET 10、
-全 911,400 値が一致）。**実在モデルの GLB では、まだ確かめていません。** GLB が要るため CI でも走りません。
+全 911,400 値が一致）。実在モデルの GLB では、このあとの `fc24a81` で確かめました（上の節）。GLB が要るため CI では走りません。
 手元では、mmd2gltf-blender-physics-importer で `ctest --test-dir native/build -R parity_engine` を実行します。
 
 ### 2026-09-05 のパリティ更新（`0fcbd57` → `74fcc16`）
